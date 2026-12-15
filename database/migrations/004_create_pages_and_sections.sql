@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS pages (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    school_id INT UNSIGNED NOT NULL,
+    slug VARCHAR(120) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    eyebrow VARCHAR(120) DEFAULT NULL,
+    banner_description TEXT DEFAULT NULL,
+    meta_title VARCHAR(255) DEFAULT NULL,
+    meta_description TEXT DEFAULT NULL,
+    og_image_path VARCHAR(500) DEFAULT NULL,
+    canonical_url VARCHAR(500) DEFAULT NULL,
+    template VARCHAR(80) NOT NULL DEFAULT 'default',
+    status ENUM('published', 'draft') NOT NULL DEFAULT 'published',
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_pages_school_slug (school_id, slug),
+    CONSTRAINT fk_pages_school FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS page_sections (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    school_id INT UNSIGNED NOT NULL,
+    page_id INT UNSIGNED NOT NULL,
+    section_key VARCHAR(100) NOT NULL,
+    section_type VARCHAR(80) NOT NULL DEFAULT 'content',
+    eyebrow VARCHAR(120) DEFAULT NULL,
+    title VARCHAR(255) DEFAULT NULL,
+    subtitle VARCHAR(255) DEFAULT NULL,
+    body_html MEDIUMTEXT DEFAULT NULL,
+    image_id INT UNSIGNED NULL DEFAULT NULL,
+    cta_label VARCHAR(120) DEFAULT NULL,
+    cta_url VARCHAR(500) DEFAULT NULL,
+    extra_json JSON DEFAULT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_page_sections_lookup (school_id, page_id, sort_order),
+    CONSTRAINT fk_page_sections_school FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE,
+    CONSTRAINT fk_page_sections_page FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE,
+    CONSTRAINT fk_page_sections_image FOREIGN KEY (image_id) REFERENCES media(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

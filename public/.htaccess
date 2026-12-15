@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Map legacy CSS reference /assets/images/* to /images/*
+    RewriteRule ^assets/images/(.*)$ images/$1 [L,NC]
+
+    # Route non-file/non-directory requests to front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
